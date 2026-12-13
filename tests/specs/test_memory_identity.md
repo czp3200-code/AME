@@ -73,3 +73,26 @@
 - CI 证据：NONE
 - 独立审查：PENDING
 - R01 状态：OPEN
+
+## 7. 第一批高风险种子测试
+
+第一批优先实现 T03、T06、T08、T12、T15。该顺序用于先验证身份核心分支；**不替代最终 R01-T01 至 T20 全部通过的关闭门槛**。
+
+| 种子 | 主要断言 | 额外字段状态断言 |
+|---|---|---|
+| T03 | 两个不同 Trace、相同完整 claim 归并到同一逻辑 Memory；两个 Trace 身份保留；不重复创建 Version | 不同 owner_scope 绝不可归并 |
+| T06 | 不同原文措辞但同一确定性 canonical claim 得到相同规范表示 | 原文全文 hash 不参与身份判定 |
+| T08 | subject_ref unknown/unknown、unknown/known、实体歧义均返回 UNRESOLVED | 不创建 Memory、不覆盖现有 Memory |
+| T12 | 同一逻辑身份内容修订时 memory_id 稳定、version_id 改变、旧版本字节/内容不变 | 不得把“内容修订”实现为原位 UPDATE |
+| T15 | memory_type 或 owner_scope 不同时不匹配 | owner_scope 不同为硬 NO_MATCH，必须在其他字段比较前拒绝 |
+
+## 8. 可运行参考模型的边界
+
+当前 GitHub 仓库尚无 AME 生产实现、数据库 schema 或应用测试框架；因此不能诚实地声称这些种子测试已经集成测试了产品。可先建立纯标准库 Python 的 R01 contract reference model 和单元测试，用于验证字段状态表、三态合成及五个种子场景。该参考模型仅是规范测试 oracle，不是 AME 生产代码；未来生产实现必须通过同一组向量/差分测试。
+
+执行要求：
+- 仅使用 Python 标准库 `unittest`，不访问网络、不调用模型、不使用 embedding。
+- 每次运行输出测试数和结果；重复运行结果必须一致。
+- 测试必须覆盖 unknown/unknown、missing/missing、missing/null、unknown/N/A、owner mismatch。
+- T12 在参考模型中只验证版本账本的不可变行为；不证明生产数据库事务或并发安全。
+- R01-T03 的并发保证仍须等待 R10/R12 的真实 SQLite 集成测试，参考模型不得冒充并发验收。
