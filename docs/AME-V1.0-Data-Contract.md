@@ -68,6 +68,65 @@ Identity tuple 是候选匹配范围，不是数据库主键，也不是合并�
 
 **禁止规则：** 不得仅凭自然语言全文 hash、embedding 距离、模型判断、重复次数或同一 subject，将两条候选直接归并。
 
+
+### 1.4.1 字段状态与三态匹配判定（强制）
+
+字段比较结果只能是：
+
+- `MATCH`：该字段有充分、同义的确定值，可作为身份相同的必要条件之一；不单独授权合并。
+- `NO_MATCH`：存在确定的范围/值差异，该 tuple 不得视为同一身份。
+- `UNRESOLVED`：至少一侧信息不足或不可比；必须弃权，不得自动合并。
+
+整体 tuple 合成规则：任一硬隔离字段为 `NO_MATCH`，整体立即 `NO_MATCH`；否则任一字段为 `UNRESOLVED`，整体 `UNRESOLVED`；仅当所有必需字段均为 `MATCH` 时，整体才是 `MATCH`。整体 `MATCH` 仍须比较规范化命题内容，不能只凭 tuple 相等创建重复或新版本结论。
+
+#### 字段状态表
+
+| 字段 | 左侧状态 | 右侧状态 | 字段结果 | 强制行为 |
+|---|---|---|---|---|
+| owner_scope | 已知 A | 已知 A | MATCH | 允许继续比较其他字段 |
+| owner_scope | 已知 A | 已知 B（A≠B） | NO_MATCH（硬否决） | 立即停止；禁止跨 owner 比较、合并或共享来源 |
+| owner_scope | 缺失/unknown | 任意 | UNRESOLVED | 拒绝巩固为正式身份 |
+| subject_ref | 已知实体 A | 同一稳定引用 A | MATCH | 允许继续比较 |
+| subject_ref | 已知实体 A | 已知实体 B（A≠B） | NO_MATCH | 不合并 |
+| subject_ref | unknown/null | unknown/null | UNRESOLVED | 两个 unknown 不相等；不得把 null 当成可匹配实体值 |
+| subject_ref | unknown/null | 已知实体 | UNRESOLVED | 不猜测实体、不合并 |
+| subject_ref | 歧义引用 | 任意 | UNRESOLVED | 保留 Candidate |
+| qualifier（身份字段） | 同一字段均显式给值 V | 同一字段显式给值 V | MATCH | 仅该限定项匹配 |
+| qualifier（身份字段） | 显式 null | 显式 null | MATCH | 表示双方明确断言“无该限定值”；仍须其他字段全部匹配 |
+| qualifier（身份字段） | 显式 null | 显式非 null V | NO_MATCH | 明确值不同，不合并 |
+| qualifier（身份字段） | 字段缺失 | 字段缺失 | UNRESOLVED | 双方均未提供限定信息，不构成同一性证据 |
+| qualifier（身份字段） | 字段缺失 | 显式 null 或显式 V | UNRESOLVED | 缺失不是通配符；不得自动合并 |
+| qualifier（身份字段） | 显式 V1 | 显式 V2（V1≠V2） | NO_MATCH | 限定范围不同，不合并 |
+| temporal_scope | 同一明确区间 | 同一明确区间 | MATCH | 时间范围相同 |
+| temporal_scope | 明确区间 A | 明确区间 B，且不相交 | NO_MATCH | 不同时间范围；按时间演进/独立范围处理，不合并为同一版本身份 |
+| temporal_scope | 明确区间 A | 明确区间 B，部分重叠但不相同 | UNRESOLVED | 边界关系不足以证明同一范围；交由时间/冲突规则处理 |
+| temporal_scope | unknown | unknown | UNRESOLVED | 两个 unknown 不相等 |
+| temporal_scope | unknown | not-applicable | UNRESOLVED | 不可比；不得默认放行 |
+| temporal_scope | unknown | 明确区间 | UNRESOLVED | 不猜测时间范围 |
+| temporal_scope | not-applicable | not-applicable | MATCH（仅当 predicate schema 声明时间维度不适用） | 必须有 schema 依据；不得由空值推断 |
+| temporal_scope | not-applicable | 明确区间 | NO_MATCH | 一个声明不适用、一个声明适用 |
+| temporal_scope | not-applicable | not-applicable，但 schema 未声明 | UNRESOLVED | 缺少谓词语义定义 |
+
+补充约束：
+
+1. **缺失、显式 null、unknown、not-applicable 是四种不同状态。** 序列化必须保留状态标签；禁止全部压成 JSON `null`。
+2. 对 qualifier，只有 Data Contract 中显式声明为身份限定字段的 schema key 参与比较；未声明 key、未知 key 或字段类型不符合 schema 时返回 `UNRESOLVED` / schema validation error，不得静默忽略。
+3. qualifier 字段缺失表示“本候选未提供该限定信息”，不是“任意值均可”；因此缺失参与身份比较时不能产生 MATCH。
+4. `NO_MATCH` 只表示不是同一个 identity tuple，不自动证明两者在现实世界互相矛盾；冲突由 R06 根据谓词、有效时间和命题内容判定。
+5. 若 tuple 是 `UNRESOLVED`，即使其他字段全部相同也不得自动合并、创建覆盖版本或作为确定事实检索。
+
+### 1.4.2 强制比较顺序
+
+1. 验证 owner_scope 存在；不同 owner_scope 立即硬否决。
+2. 验证 schema version 和字段状态编码；不支持的 schema/状态返回 UNRESOLVED。
+3. 比较 memory_type 和 predicate 的规范标识；类型兼容规则必须等待 R04 明确，不得由相似度推断。
+4. 比较 subject_ref；unknown/歧义永远不能产生 MATCH。
+5. 比较 schema 声明的 identity qualifiers；缺失与显式 null 不等价。
+6. 比较 temporal_scope；unknown 与 not-applicable 不可比。
+7. 只有所有字段均 MATCH，才比较 canonical claim 内容并进入重复/修订/冲突分类。
+
+任何阶段得到 UNRESOLVED 都停止自动身份合并；任何阶段得到硬 NO_MATCH 都停止同一身份路径。此顺序是为了先执行隔离和弃权规则，不表示后续字段可由前序字段“加权抵消”。
+
 ### 1.5 重复/新事实/更新/冲突判定
 
 判定必须先比较结构化 identity tuple，再比较命题内容和有效时间；语义模型只能提出候选匹配，不得作最终身份裁决。
