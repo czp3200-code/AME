@@ -23,7 +23,7 @@ tasks:
     owner_role: design-owner
     reviewer_role: independent-reviewer
     prerequisites: []
-    normative_refs: ["docs/AME-V1.0-P0-Execution-Contracts.md"]
+    normative_refs: ["docs/AME-V1.0-Data-Contract.md#1-r01-memory-identity", "docs/AME-V1.0-P0-Execution-Contracts.md#2-r01-对象关系与身份判定"]
     test_spec_refs: ["tests/specs/test_memory_identity.md"]
     evidence_refs: []
     counterexamples: [duplicate-same-fact, similar-different-fact, identity-ambiguous]
