@@ -21,6 +21,8 @@ AME 是独立的记忆生命周期管理引擎。V1.0 的目标不是扩大功�
 - [V1.0 P0 可执行设计契约](docs/AME-V1.0-P0-Execution-Contracts.md)：对象身份、冲突版本、删除/恢复原子边界、模型校验、SQLite 并发/幂等/迁移及 R01–R12 状态追踪。
 - [V1.0 Data Contract（R01）](docs/AME-V1.0-Data-Contract.md)：记忆身份、事实粒度、重复/更新/冲突判定、幂等和检索边界（当前仅完成 R01 规范）。
 - [R01 Memory Identity 测试规格](tests/specs/test_memory_identity.md)：F01/F02/F10 对应的确定性测试用例与关闭证据要求；测试代码尚未创建。
+- [R01 交叉接口矩阵](docs/AME-V1.0-R01-Interface-Matrix.md)：R01 与 R04/R06/R10/R12 的具体契约依赖和未决项。
+- [R01 参考模型与种子测试](tests/test_r01_identity_contract.py)：纯标准库确定性测试；仅验证契约参考模型，不代表生产实现验收。
 - [V1.0 P0 机器可读关闭清单](docs/AME-V1.0-P0-Closure-Checklist.yaml)：R01–R12 状态、前置条件、责任角色、规范/测试证据目标、反例和关闭门槛。
 
 ## 核心理念
