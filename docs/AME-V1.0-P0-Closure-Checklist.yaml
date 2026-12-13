@@ -25,8 +25,12 @@ tasks:
     prerequisites: []
     normative_refs: ["docs/AME-V1.0-Data-Contract.md#1-r01-memory-identity", "docs/AME-V1.0-P0-Execution-Contracts.md#2-r01-对象关系与身份判定"]
     test_spec_refs: ["tests/specs/test_memory_identity.md"]
-    evidence_refs: []
-    counterexamples: [duplicate-same-fact, similar-different-fact, identity-ambiguous]
+    reference_model_refs: ["tests/reference/r01_identity_reference.py"]
+    seed_test_refs: ["tests/test_r01_identity_contract.py"]
+    evidence_refs: ["tests/results/R01-reference-model-run-2026-12-14.md"]
+    test_execution_status: REFERENCE_MODEL_PASSED
+    production_integration_status: NOT_RUN_NO_PRODUCTION_IMPLEMENTATION
+    counterexamples: [duplicate-same-fact, similar-different-fact, identity-ambiguous, unknown-subject-self-match, missing-vs-null-qualifier, temporal-unknown-vs-not-applicable, owner-scope-crossing]
     review_verdict: PENDING
     design_closed: false
     implementation_verified: false
