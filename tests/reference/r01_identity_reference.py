@@ -39,12 +39,10 @@ def compare_subject(a, b):
     return compare_known(a, b)
 
 
-_MISSING = object()
-
-
 def compare_qualifier(a, b):
-    # Missing is represented by absence; explicit null is Python None.
-    if a is _MISSING or b is _MISSING:
+    # Missing is represented by absence (sentinel below), explicit null by None.
+    MISSING = _MISSING
+    if a is MISSING or b is MISSING:
         return Match.UNRESOLVED
     if isinstance(a, dict) and a.get("state") == "unknown":
         return Match.UNRESOLVED
@@ -53,8 +51,12 @@ def compare_qualifier(a, b):
     return Match.MATCH if _canonical(a) == _canonical(b) else Match.NO_MATCH
 
 
+_MISSING = object()
+
+
 def compare_temporal(a, b, predicate_temporal_mode=None):
-    # states: unknown, not_applicable, interval(start, end); intervals are half-open.
+    # states: {"state":"unknown"}, {"state":"not_applicable"},
+    # {"state":"interval","start":...,"end":...}
     if not isinstance(a, dict) or not isinstance(b, dict):
         return Match.UNRESOLVED
     sa, sb = a.get("state"), b.get("state")
@@ -69,6 +71,7 @@ def compare_temporal(a, b, predicate_temporal_mode=None):
         return Match.UNRESOLVED
     if a == b:
         return Match.MATCH
+    # Half-open intervals [start, end); None end means +infinity.
     a_start, a_end = a.get("start"), a.get("end")
     b_start, b_end = b.get("start"), b.get("end")
     if a_end is not None and b_start is not None and a_end <= b_start:
@@ -79,7 +82,7 @@ def compare_temporal(a, b, predicate_temporal_mode=None):
 
 
 def compare_identity(left, right, qualifier_keys):
-    # Hard owner isolation is checked before all other dimensions.
+    # Hard tenant/owner isolation is checked first.
     owner = compare_known(left.get("owner_scope"), right.get("owner_scope"))
     if owner is not Match.MATCH:
         return owner
@@ -92,7 +95,7 @@ def compare_identity(left, right, qualifier_keys):
         return subject
     for key in qualifier_keys:
         result = compare_qualifier(left.get("qualifiers", {}).get(key, _MISSING),
-                                   right.get("qualifiers", {}).get(key, _MISSING))
+                                  right.get("qualifiers", {}).get(key, _MISSING))
         if result is not Match.MATCH:
             return result
     temporal = compare_temporal(left.get("temporal_scope"), right.get("temporal_scope"),
@@ -119,14 +122,15 @@ class Memory:
 
 
 class ReferenceLedger:
-    """Deterministic contract oracle only; no persistence or concurrency guarantees."""
+    """Tiny deterministic oracle for contract examples; no persistence/concurrency."""
     def __init__(self, qualifier_keys=()):
         self.qualifier_keys = tuple(qualifier_keys)
         self.memories = []
         self.pending = []
 
     def consolidate(self, trace_id, identity, claim):
-        # A candidate must be complete enough before it can create a formal Memory.
+        # A candidate must be complete enough to identify before it can create
+        # a formal Memory. Self-comparison detects unknown/missing dimensions.
         if compare_identity(identity, identity, self.qualifier_keys) is Match.UNRESOLVED:
             self.pending.append((trace_id, "IDENTITY_UNRESOLVED"))
             return "IDENTITY_UNRESOLVED", None
