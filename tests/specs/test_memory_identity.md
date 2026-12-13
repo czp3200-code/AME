@@ -94,5 +94,5 @@
 - 仅使用 Python 标准库 `unittest`，不访问网络、不调用模型、不使用 embedding。
 - 每次运行输出测试数和结果；重复运行结果必须一致。
 - 测试必须覆盖 unknown/unknown、missing/missing、missing/null、unknown/N/A、owner mismatch。
-- T12 在参考模型中只验证版本账本的不可变行为；不证明生产数据库事务或并发安全。
+- T12 在参考模型中验证版本内容快照不可被调用方修改，且 revision 追加新 version_id；不证明生产数据库事务或并发安全。
 - R01-T03 的并发保证仍须等待 R10/R12 的真实 SQLite 集成测试，参考模型不得冒充并发验收。
