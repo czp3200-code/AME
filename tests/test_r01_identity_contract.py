@@ -65,8 +65,8 @@ class HighRiskSeedTests(unittest.TestCase):
         ledger = ReferenceLedger(("location",))
         # The extractor supplies the same structured claim; key order and
         # Unicode canonical-equivalent strings must not create a new identity.
-        first_claim = {"predicate": "works_at", "value": "Caf\\u00e9"}
-        second_claim = {"value": "Cafe\\u0301", "predicate": "works_at"}
+        first_claim = {"predicate": "works_at", "value": "Café"}
+        second_claim = {"value": "Café", "predicate": "works_at"}
         _, first = ledger.consolidate("trace-1", identity(), first_claim)
         status, second = ledger.consolidate("trace-2", identity(), second_claim)
         self.assertEqual(status, "DUPLICATE")
