@@ -18,6 +18,7 @@ AME 是独立的记忆生命周期管理引擎。V1.0 的目标不是扩大功�
 - [工程原则](docs/AME-Engineering-Principles.md)：项目范围、权限边界和协作红线。
 - [V1.0 范围与验收基线](docs/AME-V1.0-Scope-and-Acceptance.md)：架构边界、明确不做事项、故障测试和验收门槛。
 - [V1.0 设计复审补充与整改追踪](docs/AME-V1.0-Design-Review-Addendum-2026-12-14.md)：本轮复审发现、P0 契约缺口、对象链、删除/恢复不变量及整改追踪模板。
+- [V1.0 P0 可执行设计契约](docs/AME-V1.0-P0-Execution-Contracts.md)：对象身份、冲突版本、删除/恢复原子边界、模型校验、SQLite 并发/幂等/迁移及 R01–R12 状态追踪。
 
 ## 核心理念
 
