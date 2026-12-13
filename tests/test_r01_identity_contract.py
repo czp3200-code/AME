@@ -63,10 +63,12 @@ class HighRiskSeedTests(unittest.TestCase):
 
     def test_t06_canonical_claim_not_raw_wording_determines_duplicate(self):
         ledger = ReferenceLedger(("location",))
-        normalized = {"predicate": "works_at", "value": "Acme"}
-        _, first = ledger.consolidate("trace-1", identity(), normalized)
-        status, second = ledger.consolidate(
-            "trace-2", identity(), {"value": "Acme", "predicate": "works_at"})
+        # The extractor supplies the same structured claim; key order and
+        # Unicode canonical-equivalent strings must not create a new identity.
+        first_claim = {"predicate": "works_at", "value": "Caf\\u00e9"}
+        second_claim = {"value": "Cafe\\u0301", "predicate": "works_at"}
+        _, first = ledger.consolidate("trace-1", identity(), first_claim)
+        status, second = ledger.consolidate("trace-2", identity(), second_claim)
         self.assertEqual(status, "DUPLICATE")
         self.assertIs(first, second)
 
