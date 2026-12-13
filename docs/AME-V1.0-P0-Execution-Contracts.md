@@ -82,10 +82,10 @@ closure:
 Identity key 不使用自然语言文本或 embedding 相似度作为唯一键。候选的确定性身份范围由以下规范化维度组成：
 - tenant/user scope（V1.0 单用户本地实例仍显式保留 owner scope）；
 - memory type；
-- subject/entity reference（未知时为显式 null，不猜测实体）；
+- subject/entity reference：必须使用带标签的状态联合类型，例如 `{"state":"known","ref":"entity-id"}` 或 `{"state":"unknown"}`；unknown 不是 SQL NULL，也不是裸 JSON null；
 - predicate/attribute；
-- qualifier/scope（例如地点、对象、适用条件）；
-- temporal scope（事实有效时间范围；不适用时显式 null）。
+- qualifier/scope（例如地点、对象、适用条件）；每个字段必须保留 missing、explicit-null、unknown、not-applicable（若 schema 允许）和 known(value) 的区别；
+- temporal scope：必须使用带标签的状态表示，区分 unknown、not-applicable、明确区间和明确开放端点；`end=null` 仅在明确区间结构中表示正无穷，不代表 unknown。
 
 对规范化字段序列做版本化 canonical serialization，再计算稳定摘要作为候选匹配索引。算法版本必须写入记录；升级不得静默改变既有身份。该摘要是候选匹配键，不是事实真伪证明，也不是唯一合并授权。
 
@@ -162,12 +162,11 @@ Identity key 只能缩小候选集合；最终分类必须由确定性字段比�
   "schema_version": "1",
   "candidate_type": "Fact",
   "claims": [{
-    "subject": {"kind": "entity|unknown", "ref": null},
+    "subject": {"state": "unknown"},
     "predicate": "string",
     "value": "string",
     "qualifiers": {},
-    "valid_from": null,
-    "valid_until": null,
+    "temporal_scope": {"state": "unknown"},
     "source_trace_ids": ["trace-id"]
   }],
   "summary": "string",
