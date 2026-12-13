@@ -75,8 +75,7 @@ class HighRiskSeedTests(unittest.TestCase):
     def test_t08_unknown_subject_stays_pending_and_creates_no_memory(self):
         ledger = ReferenceLedger(("location",))
         unknown = {"state": "unknown"}
-        status, memory = ledger.consolidate(
-            "trace-1", identity(subject_ref=unknown), {"employer": "Acme"})
+        status, memory = ledger.consolidate("trace-1", identity(subject_ref=unknown), {"employer": "Acme"})
         self.assertEqual(status, "IDENTITY_UNRESOLVED")
         self.assertIsNone(memory)
         self.assertEqual(len(ledger.memories), 0)
@@ -96,12 +95,10 @@ class HighRiskSeedTests(unittest.TestCase):
     def test_t15_owner_or_type_mismatch_never_merges(self):
         ledger = ReferenceLedger(("location",))
         _, first = ledger.consolidate("trace-1", identity(), {"employer": "Acme"})
-        status, second = ledger.consolidate(
-            "trace-2", identity(owner_scope="other-owner"), {"employer": "Acme"})
+        status, second = ledger.consolidate("trace-2", identity(owner_scope="other-owner"), {"employer": "Acme"})
         self.assertEqual(status, "CREATED")
         self.assertIsNot(first, second)
-        status, third = ledger.consolidate(
-            "trace-3", identity(memory_type="Preference"), {"employer": "Acme"})
+        status, third = ledger.consolidate("trace-3", identity(memory_type="Preference"), {"employer": "Acme"})
         self.assertEqual(status, "CREATED")
         self.assertEqual(len(ledger.memories), 3)
 
