@@ -23,7 +23,7 @@ tasks:
     owner_role: design-owner
     reviewer_role: independent-reviewer
     prerequisites: []
-    normative_refs: ["docs/AME-V1.0-P0-Execution-Contracts.md#r01"]
+    normative_refs: ["docs/AME-V1.0-P0-Execution-Contracts.md"]
     test_spec_refs: ["tests/specs/test_memory_identity.md"]
     evidence_refs: []
     counterexamples: [duplicate-same-fact, similar-different-fact, identity-ambiguous]
@@ -35,7 +35,7 @@ tasks:
     owner_role: design-owner
     reviewer_role: independent-reviewer
     prerequisites: [R01]
-    normative_refs: ["docs/AME-V1.0-P0-Execution-Contracts.md#r11"]
+    normative_refs: ["docs/AME-V1.0-Design-Review-Addendum-2026-12-14.md", "docs/AME-V1.0-P0-Execution-Contracts.md"]
     test_spec_refs: ["tests/specs/test_trigger_ttl.md"]
     evidence_refs: []
     counterexamples: [repeat-count-only, background-scan, invalid-access, valid-related-trigger]
@@ -47,7 +47,7 @@ tasks:
     owner_role: design-owner
     reviewer_role: independent-reviewer
     prerequisites: [R09]
-    normative_refs: ["docs/AME-V1.0-P0-Execution-Contracts.md#r09"]
+    normative_refs: ["docs/AME-V1.0-P0-Execution-Contracts.md"]
     test_spec_refs: ["tests/specs/test_hard_constraints.md"]
     evidence_refs: []
     counterexamples: [high-score-sensitive-block, deletion-blocked-write, permission-denied-write]
@@ -59,7 +59,7 @@ tasks:
     owner_role: design-owner
     reviewer_role: independent-reviewer
     prerequisites: [R01]
-    normative_refs: ["docs/AME-V1.0-P0-Execution-Contracts.md#r01"]
+    normative_refs: ["docs/AME-V1.0-P0-Execution-Contracts.md"]
     test_spec_refs: ["tests/specs/test_memory_types.md"]
     evidence_refs: []
     counterexamples: [inference-not-fact, illegal-type-transition]
@@ -71,7 +71,7 @@ tasks:
     owner_role: design-owner
     reviewer_role: independent-reviewer
     prerequisites: [R01, R04]
-    normative_refs: ["docs/AME-V1.0-P0-Execution-Contracts.md#r01", "docs/AME-V1.0-Design-Review-Addendum-2026-12-14.md#5-冲突与审计契约要求"]
+    normative_refs: ["docs/AME-V1.0-P0-Execution-Contracts.md", "docs/AME-V1.0-Design-Review-Addendum-2026-12-14.md#5-冲突与审计契约要求"]
     test_spec_refs: ["tests/specs/test_provenance.md"]
     evidence_refs: []
     counterexamples: [user-confirmation-not-external-proof, missing-source, model-self-asserted-trust]
@@ -83,7 +83,7 @@ tasks:
     owner_role: design-owner
     reviewer_role: independent-reviewer
     prerequisites: [R01]
-    normative_refs: ["docs/AME-V1.0-P0-Execution-Contracts.md#r06"]
+    normative_refs: ["docs/AME-V1.0-P0-Execution-Contracts.md"]
     test_spec_refs: ["tests/specs/test_version_conflicts.md"]
     evidence_refs: []
     counterexamples: [supersedes-cycle, unresolved-conflict, immutable-version-update]
@@ -95,7 +95,7 @@ tasks:
     owner_role: design-owner
     reviewer_role: independent-reviewer
     prerequisites: [R10, R12]
-    normative_refs: ["docs/AME-V1.0-P0-Execution-Contracts.md#r07"]
+    normative_refs: ["docs/AME-V1.0-P0-Execution-Contracts.md"]
     test_spec_refs: ["tests/specs/test_delete_state_machine.md"]
     evidence_refs: []
     counterexamples: [delete-commit-failure, repeated-delete, purge-retry-exhausted, recall-during-purge]
@@ -107,7 +107,7 @@ tasks:
     owner_role: design-owner
     reviewer_role: independent-reviewer
     prerequisites: [R07, R10, R12]
-    normative_refs: ["docs/AME-V1.0-P0-Execution-Contracts.md#r08"]
+    normative_refs: ["docs/AME-V1.0-P0-Execution-Contracts.md"]
     test_spec_refs: ["tests/specs/test_restore_tombstones.md"]
     evidence_refs: []
     counterexamples: [missing-tombstone, corrupt-tombstone, stale-backup, watermark-regression]
@@ -119,7 +119,7 @@ tasks:
     owner_role: design-owner
     reviewer_role: independent-reviewer
     prerequisites: [R01, R04]
-    normative_refs: ["docs/AME-V1.0-P0-Execution-Contracts.md#r09"]
+    normative_refs: ["docs/AME-V1.0-P0-Execution-Contracts.md"]
     test_spec_refs: ["tests/specs/test_model_validation.md"]
     evidence_refs: []
     counterexamples: [schema-invalid, forbidden-governance-field, source-missing, sensitive-content]
@@ -131,7 +131,7 @@ tasks:
     owner_role: design-owner
     reviewer_role: independent-reviewer
     prerequisites: [R01, R06, R07, R12]
-    normative_refs: ["docs/AME-V1.0-P0-Execution-Contracts.md#r10"]
+    normative_refs: ["docs/AME-V1.0-P0-Execution-Contracts.md"]
     test_spec_refs: ["tests/specs/test_transaction_visibility.md"]
     evidence_refs: []
     counterexamples: [source-link-transaction-failure, uncommitted-memory-read, index-not-ready]
@@ -143,7 +143,7 @@ tasks:
     owner_role: design-owner
     reviewer_role: independent-reviewer
     prerequisites: [R07, R10]
-    normative_refs: ["docs/AME-V1.0-P0-Execution-Contracts.md#r11"]
+    normative_refs: ["docs/AME-V1.0-P0-Execution-Contracts.md"]
     test_spec_refs: ["tests/specs/test_clock_jobs_ttl.md"]
     evidence_refs: []
     counterexamples: [clock-rollback, repeated-restart, expired-lease-stale-worker, retry-exhaustion]
@@ -155,7 +155,7 @@ tasks:
     owner_role: design-owner
     reviewer_role: independent-reviewer
     prerequisites: [R01, R07, R08, R10]
-    normative_refs: ["docs/AME-V1.0-P0-Execution-Contracts.md#r12"]
+    normative_refs: ["docs/AME-V1.0-P0-Execution-Contracts.md"]
     test_spec_refs: ["tests/specs/test_sqlite_idempotency_migrations.md"]
     evidence_refs: []
     counterexamples: [idempotency-key-payload-mismatch, sqlite-busy-exhaustion, duplicate-concurrent-consolidation, migration-failure]
