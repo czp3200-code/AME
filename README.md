@@ -24,6 +24,7 @@ AME 是独立的记忆生命周期管理引擎。V1.0 的目标不是扩大功�
 - [R01 交叉接口矩阵](docs/AME-V1.0-R01-Interface-Matrix.md)：R01 与 R04/R06/R10/R12 的具体契约依赖和未决项。
 - [R01 参考模型与种子测试](tests/test_r01_identity_contract.py)：11 项纯标准库确定性测试，连续运行 3 次通过；仅验证契约参考模型，不代表生产实现验收。
 - [R01 参考模型运行记录](tests/results/R01-reference-model-run-2026-12-14.md)：测试环境、精确源码 blob SHA、执行结果和生产集成限制。
+- [R01 × R10 × R12 SQLite 并发巩固契约补充](docs/AME-V1.0-R01-SQLite-Concurrent-Consolidation-Contract.md)：明确字段状态编码、数据库身份唯一性、并发竞争方 Trace 关联和真实 SQLite 集成验收规格；仅为设计草案，不代表实现或测试完成。
 - [V1.0 P0 机器可读关闭清单](docs/AME-V1.0-P0-Closure-Checklist.yaml)：R01–R12 状态、前置条件、责任角色、规范/测试证据目标、反例和关闭门槛。
 
 ## 核心理念
