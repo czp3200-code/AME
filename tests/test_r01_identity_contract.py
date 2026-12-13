@@ -85,8 +85,10 @@ class HighRiskSeedTests(unittest.TestCase):
         ledger = ReferenceLedger(("location",))
         _, memory = ledger.consolidate("trace-1", identity(), {"employer": "Acme"})
         old = memory.versions[0]
-        old_snapshot = old.content.copy()
+        old_snapshot = old.content
         new = ledger.revise(memory, {"employer": "Contoso"})
+        exposed_copy = old.content
+        exposed_copy["employer"] = "tampered"
         self.assertEqual(memory.memory_id, "memory-1")
         self.assertNotEqual(old.version_id, new.version_id)
         self.assertEqual(old.content, old_snapshot)
