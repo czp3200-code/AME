@@ -12,7 +12,7 @@ def identity(**overrides):
         "subject_ref": "entity:alice",
         "predicate": "works_at",
         "qualifiers": {"location": "LA"},
-        "temporal_scope": {"state": "interval", "start": "2026-01-01", "end": None},
+        "temporal_scope": {"state": "interval", "start": "2026-01-01T00:00:00Z", "end": None},
         "predicate_temporal_mode": "interval",
     }
     value.update(overrides)
@@ -45,9 +45,19 @@ class FieldStateDecisionTests(unittest.TestCase):
         self.assertIs(compare_identity(left, right, ("location",)), Match.NO_MATCH)
 
     def test_partial_overlapping_time_ranges_are_unresolved(self):
-        a = {"state": "interval", "start": "2026-01-01", "end": "2026-06-01"}
-        b = {"state": "interval", "start": "2026-05-01", "end": "2026-12-01"}
+        a = {"state": "interval", "start": "2026-01-01T00:00:00Z", "end": "2026-06-01T00:00:00Z"}
+        b = {"state": "interval", "start": "2026-05-01T00:00:00Z", "end": "2026-12-01T00:00:00Z"}
         self.assertIs(compare_temporal(a, b), Match.UNRESOLVED)
+
+    def test_invalid_or_non_utc_temporal_interval_is_unresolved(self):
+        missing_start = {"state": "interval", "end": None}
+        reversed_interval = {"state": "interval", "start": "2026-06-01T00:00:00Z",
+                             "end": "2026-01-01T00:00:00Z"}
+        offset_not_utc = {"state": "interval", "start": "2026-01-01T00:00:00+08:00",
+                          "end": None}
+        self.assertIs(compare_temporal(missing_start, missing_start), Match.UNRESOLVED)
+        self.assertIs(compare_temporal(reversed_interval, reversed_interval), Match.UNRESOLVED)
+        self.assertIs(compare_temporal(offset_not_utc, offset_not_utc), Match.UNRESOLVED)
 
 
 class HighRiskSeedTests(unittest.TestCase):
