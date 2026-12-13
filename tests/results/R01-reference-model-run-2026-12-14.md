@@ -17,18 +17,18 @@ python -m unittest discover -s tests -p "test_r01_identity_contract.py" -v
 - Dependencies: Python standard library only
 - Network/model/embedding: not used
 - Test repetitions: 3
-- All three runs exited with code 0; each reported `Ran 10 tests` and `OK`.
+- All three runs exited with code 0; each reported `Ran 11 tests` and `OK`.
 
 ## Exact tested source blobs
 
-- Reference model `tests/reference/r01_identity_reference.py`: `f94daa9a9f33d86b44a8026761701e31038c3d37`
-- Test suite `tests/test_r01_identity_contract.py`: `9f061ae35cfe379095f61784f60c84a65d6ea602`
+- Reference model `tests/reference/r01_identity_reference.py`: `30672b8723a2e1000d6df759cd0044eff47ed6af`
+- Test suite `tests/test_r01_identity_contract.py`: `165f903341a576715b06a9edaa4af5436f665327`
 
-These are Git blob SHA-1 values and identify the exact source contents tested.
+These Git blob SHA-1 values identify the exact source contents tested.
 
 ## Covered cases
 
-- Field-state table: unknown subject vs unknown/known; missing qualifier vs explicit null; temporal unknown vs not-applicable; owner-scope hard rejection; partially overlapping time intervals.
+- Field-state table: unknown subject vs unknown/known; missing qualifier vs explicit null; temporal unknown vs not-applicable; owner-scope hard rejection; partially overlapping time intervals; invalid, reversed, missing-start and non-UTC interval rejection.
 - Seed T03: two distinct Trace IDs consolidate to one Memory and one Version in the deterministic reference ledger.
 - Seed T06: canonical-equivalent Unicode claim values and object-key order do not create a second Memory.
 - Seed T08: unknown subject remains unresolved and does not create a Memory.
