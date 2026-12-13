@@ -64,6 +64,8 @@ closure:
 
 ## 2. R01 — 对象关系与身份判定
 
+**规范主文档：** [AME-V1.0-Data-Contract.md §1](AME-V1.0-Data-Contract.md#1-r01-memory-identity)。本节保留跨整改项的概要判定表；字段语义、规范化、幂等、检索边界和关闭条件以 Data Contract 为准。若概要与主文档冲突，以经审查更新后的 Data Contract 为准，并同步修订本节及追踪清单。
+
 ### 2.1 对象职责
 
 `Trace → Candidate → Memory → Version` 是对象关系，不是每次输入都必须创建四种实体：
