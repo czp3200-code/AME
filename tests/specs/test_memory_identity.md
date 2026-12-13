@@ -33,9 +33,9 @@
 | R01-T03 | 两个不同 Trace，结构化 claim 完全相同 | 保留两个 trace_id；关联同一 Candidate/Memory；不产生重复 Version |
 | R01-T04 | 同 subject、predicate 不同 | 判定为不同事实；不合并 |
 | R01-T05 | 同 subject/predicate，但地点/单位/对象 qualifier 不同 | 判定为不同事实；不合并 |
-| R01-T06 | 只因自然语言措辞不同，但规范化结构化命题相同 | 可判为重复；结果不依赖原文字符串 hash |
+| R01-T06 | 提取层提供相同规范化结构化命题；字段顺序或 Unicode NFC 等价表示不同 | canonical claim 相同则可判为重复；本测试不验证自然语言抽取质量，原文 hash 不参与身份判定 |
 | R01-T07 | embedding/语义相似度很高，但 predicate 或 qualifier 不同 | 不合并；相似度不得覆盖结构字段 |
-| R01-T08 | subject_ref unknown 或实体解析存在歧义 | 返回 IDENTITY_UNRESOLVED；保持 Candidate，不创建/覆盖正式 Memory |
+| R01-T08 | subject_ref unknown/unknown、unknown/known 或实体解析存在歧义 | 均返回 IDENTITY_UNRESOLVED；unknown/unknown 也不得匹配；保持 Candidate，不创建/覆盖正式 Memory |
 | R01-T09 | 输入含两个可独立判定命题 | 产生两个 claim/candidate 关联；不得错误合成一个不可分命题 |
 | R01-T10 | 输入含不可无损拆分的复合命题 | 保留原始候选并标记未决；不得丢失限定条件 |
 | R01-T11 | 相同命题新增来源证据，内容未变 | 增加来源关联；不创建内容 Version |
@@ -76,7 +76,7 @@
 
 ## 7. 第一批高风险种子测试
 
-第一批优先实现 T03、T06、T08、T12、T15。该顺序用于先验证身份核心分支；**不替代最终 R01-T01 至 T20 全部通过的关闭门槛**。
+第一批优先实现 T03、T06、T08、T12、T15。参考模型位于 `tests/reference/r01_identity_reference.py`，测试位于 `tests/test_r01_identity_contract.py`；执行记录位于 `tests/results/R01-reference-model-run-2026-12-14.md`。这些是规范参考模型测试，不是生产实现集成测试。该顺序用于先验证身份核心分支；**不替代最终 R01-T01 至 T20 全部通过的关闭门槛**。
 
 | 种子 | 主要断言 | 额外字段状态断言 |
 |---|---|---|
