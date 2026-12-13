@@ -107,10 +107,15 @@ def compare_identity(left, right, qualifier_keys):
     return Match.MATCH
 
 
-@dataclass
+@dataclass(frozen=True)
 class Version:
     version_id: str
-    content: Any
+    canonical_content: str
+
+    @property
+    def content(self):
+        # Return a fresh value; callers cannot mutate the stored version.
+        return json.loads(self.canonical_content)
 
 
 @dataclass
@@ -147,7 +152,7 @@ class ReferenceLedger:
             return "IDENTITY_UNRESOLVED", None
         if matches:
             memory = matches[0]
-            if _canonical(memory.versions[-1].content) == _canonical(claim):
+            if memory.versions[-1].canonical_content == _canonical(claim):
                 memory.trace_ids.add(trace_id)
                 return "DUPLICATE", memory
             return "REVISION_REQUIRES_AUTHORIZATION", memory
@@ -155,13 +160,13 @@ class ReferenceLedger:
             self.pending.append((trace_id, "IDENTITY_UNRESOLVED"))
             return "IDENTITY_UNRESOLVED", None
         memory = Memory(f"memory-{len(self.memories)+1}", identity)
-        memory.versions.append(Version(f"version-{len(memory.versions)+1}", claim))
+        memory.versions.append(Version(f"version-{len(memory.versions)+1}", _canonical(claim)))
         memory.trace_ids.add(trace_id)
         self.memories.append(memory)
         return "CREATED", memory
 
     def revise(self, memory, new_content):
         # Append a new immutable value; never mutate the old Version.
-        version = Version(f"version-{len(memory.versions)+1}", new_content)
+        version = Version(f"version-{len(memory.versions)+1}", _canonical(new_content))
         memory.versions.append(version)
         return version
