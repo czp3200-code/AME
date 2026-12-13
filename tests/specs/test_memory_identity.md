@@ -35,7 +35,7 @@
 | R01-T05 | 同 subject/predicate，但地点/单位/对象 qualifier 不同 | 判定为不同事实；不合并 |
 | R01-T06 | 提取层提供相同规范化结构化命题；字段顺序或 Unicode NFC 等价表示不同 | canonical claim 相同则可判为重复；本测试不验证自然语言抽取质量，原文 hash 不参与身份判定 |
 | R01-T07 | embedding/语义相似度很高，但 predicate 或 qualifier 不同 | 不合并；相似度不得覆盖结构字段 |
-| R01-T08 | subject_ref unknown/unknown、unknown/known 或实体解析存在歧义 | 均返回 IDENTITY_UNRESOLVED；unknown/unknown 也不得匹配；保持 Candidate，不创建/覆盖正式 Memory |
+| R01-T08 | subject_ref unknown/unknown、unknown/known、裸 null、缺失或实体解析存在歧义 | 均返回 IDENTITY_UNRESOLVED；unknown/unknown 也不得匹配；保持 Candidate，不创建/覆盖正式 Memory |
 | R01-T09 | 输入含两个可独立判定命题 | 产生两个 claim/candidate 关联；不得错误合成一个不可分命题 |
 | R01-T10 | 输入含不可无损拆分的复合命题 | 保留原始候选并标记未决；不得丢失限定条件 |
 | R01-T11 | 相同命题新增来源证据，内容未变 | 增加来源关联；不创建内容 Version |
@@ -54,6 +54,7 @@
 - 重复执行 R01-T01、T03、T11、T12 多次，检查对象数量和关系稳定。
 - 对结构化身份字段逐一做 mutation testing：改变 owner、type、subject、predicate、qualifier、temporal scope，确认匹配结果按规范变化。
 - 对输入字段顺序、无语义差异的 Unicode 表示和等价规范化值做 canonicalization 测试；结果必须稳定。
+- 对时间区间验证半开边界、UTC 规范表示、缺失起点、无效端点及 `end <= start`；无法规范化时必须返回 UNRESOLVED。
 - 在数据库写入/提交边界注入失败，确认不留下半创建的 Memory/Version；具体事务断言与 R10/R12 联合验证。
 - 并发测试应记录 worker 数、SQLite 版本、journal mode、busy_timeout、重复运行次数及完整日志；并发规模在 Acceptance 基准中确定，不在本规格中臆造。
 
