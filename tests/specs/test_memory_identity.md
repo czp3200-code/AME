@@ -39,7 +39,7 @@
 | R01-T09 | 输入含两个可独立判定命题 | 产生两个 claim/candidate 关联；不得错误合成一个不可分命题 |
 | R01-T10 | 输入含不可无损拆分的复合命题 | 保留原始候选并标记未决；不得丢失限定条件 |
 | R01-T11 | 相同命题新增来源证据，内容未变 | 增加来源关联；不创建内容 Version |
-| R01-T12 | 同一事实内容修订且身份范围一致 | memory_id 不变；创建新的 version_id；旧 Version 内容不变 |
+| R01-T12 | 同一事实内容修订且身份范围一致 | memory_id 不变；创建新的 version_id；旧 Version 内容不可通过读取副本被修改 |
 | R01-T13 | 同一有效时间范围内互斥命题 | 保留双方；标记冲突/待审；不得自动择一 |
 | R01-T14 | 同一谓词在明确不重叠有效时间区间取值变化 | 保留时间演进语义；不得误报为同一时段冲突 |
 | R01-T15 | memory_type 或 owner_scope 不同 | 不匹配、不合并 |
@@ -69,8 +69,9 @@
 
 ## 6. 当前证据状态
 
-- 测试代码：NOT CREATED
-- 测试执行：NOT RUN
+- R01 参考模型与种子测试代码：CREATED（非生产实现）
+- 参考模型测试执行：11/11 通过，连续 3 次；见 `tests/results/R01-reference-model-run-2026-12-14.md`
+- 生产实现集成测试：NOT CREATED / NOT RUN
 - CI 证据：NONE
 - 独立审查：PENDING
 - R01 状态：OPEN
@@ -82,14 +83,14 @@
 | 种子 | 主要断言 | 额外字段状态断言 |
 |---|---|---|
 | T03 | 两个不同 Trace、相同完整 claim 归并到同一逻辑 Memory；两个 Trace 身份保留；不重复创建 Version | 不同 owner_scope 绝不可归并 |
-| T06 | 不同原文措辞但同一确定性 canonical claim 得到相同规范表示 | 原文全文 hash 不参与身份判定 |
-| T08 | subject_ref unknown/unknown、unknown/known、实体歧义均返回 UNRESOLVED | 不创建 Memory、不覆盖现有 Memory |
+| T06 | 提取层给出相同 canonical claim，字段顺序和 Unicode NFC 等价值不同 | 验证规范化序列化；不验证自然语言抽取质量，原文全文 hash 不参与身份判定 |
+| T08 | subject_ref unknown/unknown、unknown/known、裸 null、缺失或实体歧义均返回 UNRESOLVED | 不创建 Memory、不覆盖现有 Memory |
 | T12 | 同一逻辑身份内容修订时 memory_id 稳定、version_id 改变、旧版本字节/内容不变 | 不得把“内容修订”实现为原位 UPDATE |
 | T15 | memory_type 或 owner_scope 不同时不匹配 | owner_scope 不同为硬 NO_MATCH，必须在其他字段比较前拒绝 |
 
 ## 8. 可运行参考模型的边界
 
-当前 GitHub 仓库尚无 AME 生产实现、数据库 schema 或应用测试框架；因此不能诚实地声称这些种子测试已经集成测试了产品。可先建立纯标准库 Python 的 R01 contract reference model 和单元测试，用于验证字段状态表、三态合成及五个种子场景。该参考模型仅是规范测试 oracle，不是 AME 生产代码；未来生产实现必须通过同一组向量/差分测试。
+当前 GitHub 仓库尚无 AME 生产实现、数据库 schema 或应用测试框架；因此这些种子测试尚未集成测试产品。已建立纯标准库 Python 的 R01 contract reference model 和单元测试，用于验证字段状态表、三态合成及五个种子场景。该参考模型仅是规范测试 oracle，不是 AME 生产代码；未来生产实现必须通过同一组向量/差分测试。
 
 执行要求：
 - 仅使用 Python 标准库 `unittest`，不访问网络、不调用模型、不使用 embedding。
