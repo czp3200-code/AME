@@ -4,6 +4,7 @@ from enum import Enum
 from typing import Any
 import json
 import unicodedata
+from datetime import datetime, timezone
 
 
 class Match(Enum):
@@ -69,14 +70,33 @@ def compare_temporal(a, b, predicate_temporal_mode=None):
         return Match.NO_MATCH if {sa, sb} == {"not_applicable", "interval"} else Match.UNRESOLVED
     if sa != "interval" or sb != "interval":
         return Match.UNRESOLVED
-    if a == b:
+
+    def parse_utc(value):
+        if not isinstance(value, str) or not value.endswith("Z"):
+            return None
+        try:
+            parsed = datetime.fromisoformat(value[:-1] + "+00:00")
+        except ValueError:
+            return None
+        if parsed.utcoffset() != timezone.utc.utcoffset(parsed):
+            return None
+        return parsed.astimezone(timezone.utc)
+
+    a_start, b_start = parse_utc(a.get("start")), parse_utc(b.get("start"))
+    a_end = None if a.get("end") is None else parse_utc(a.get("end"))
+    b_end = None if b.get("end") is None else parse_utc(b.get("end"))
+    if a_start is None or b_start is None:
+        return Match.UNRESOLVED
+    if (a.get("end") is not None and a_end is None) or (b.get("end") is not None and b_end is None):
+        return Match.UNRESOLVED
+    if (a_end is not None and a_end <= a_start) or (b_end is not None and b_end <= b_start):
+        return Match.UNRESOLVED
+    if a_start == b_start and a_end == b_end:
         return Match.MATCH
     # Half-open intervals [start, end); None end means +infinity.
-    a_start, a_end = a.get("start"), a.get("end")
-    b_start, b_end = b.get("start"), b.get("end")
-    if a_end is not None and b_start is not None and a_end <= b_start:
+    if a_end is not None and b_start >= a_end:
         return Match.NO_MATCH
-    if b_end is not None and a_start is not None and b_end <= a_start:
+    if b_end is not None and a_start >= b_end:
         return Match.NO_MATCH
     return Match.UNRESOLVED
 
