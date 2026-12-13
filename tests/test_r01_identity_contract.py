@@ -1,5 +1,5 @@
 import unittest
-from r01_identity_reference import (
+from reference.r01_identity_reference import (
     Match, ReferenceLedger, compare_identity, compare_qualifier,
     compare_subject, compare_temporal, _MISSING
 )
